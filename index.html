@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ring Neck Pro - Genética e Mercado</title>
+    <style>
+        :root { --macho: #2196F3; --femea: #E91E63; --ouro: #FFD700; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: #fff; padding: 15px; }
+        .app { max-width: 800px; margin: auto; background: #2d2d2d; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .header { text-align: center; border-bottom: 2px solid #444; margin-bottom: 25px; padding-bottom: 10px; }
+        .header h1 { color: #4CAF50; margin: 0; }
+
+        .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card-ave { background: #3d3d3d; padding: 15px; border-radius: 15px; border-top: 5px solid #ccc; }
+        .pai { border-color: var(--macho); }
+        .mae { border-color: var(--femea); }
+
+        select { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: none; background: #555; color: white; cursor: pointer; }
+        
+        button { width: 100%; padding: 18px; background: #4CAF50; color: white; border: none; border-radius: 12px; font-weight: bold; font-size: 1.2rem; cursor: pointer; margin: 25px 0; transition: 0.3s; }
+        button:hover { background: #45a049; transform: scale(1.02); }
+
+        .res-container { display: none; animation: fadeIn 0.5s; }
+        .grid-res { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .box-res { padding: 15px; border-radius: 12px; background: #333; position: relative; }
+        
+        .macho-res { border-left: 8px solid var(--macho); }
+        .femea-res { border-left: 8px solid var(--femea); }
+
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; background: #333; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #444; }
+        th { background: #444; color: var(--ouro); }
+
+        .cor-preview { display: inline-block; width: 15px; height: 15px; border-radius: 50%; margin-right: 8px; border: 1px solid #fff; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @media (max-width: 600px) { .setup, .grid-res { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <h1>Ring Neck Genetic Master 🦜</h1>
+        <p>Previsão de Sexo, Cor e Valor de Mercado</p>
+    </div>
+
+    <div class="setup">
+        <div class="card-ave pai">
+            <h3 style="color:var(--macho)">MACHO (Pai)</h3>
+            <label>Cor Visual:</label>
+            <select id="pCor">
+                <option value="Verde">Verde (Ancestral)</option>
+                <option value="Azul">Azul</option>
+                <option value="Lutino">Lutino (Amarelo)</option>
+                <option value="Albino">Albino (Branco)</option>
+                <option value="Cinza">Cinza</option>
+                <option value="Violeta">Violeta</option>
+                <option value="Cremino">Cremino</option>
+                <option value="Opalino">Opalino Verde</option>
+            </select>
+        </div>
+
+        <div class="card-ave mae">
+            <h3 style="color:var(--femea)">FÊMEA (Mãe)</h3>
+            <label>Cor Visual:</label>
+            <select id="mCor">
+                <option value="Verde">Verde</option>
+                <option value="Azul">Azul</option>
+                <option value="Lutino">Lutino</option>
+                <option value="Albino">Albino</option>
+                <option value="Cinza">Cinza</option>
+                <option value="Violeta">Violeta</option>
+                <option value="Cremino">Cremino</option>
+                <option value="Opalino">Opalino Verde</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="calcularTudo()">GERAR RESULTADOS PRO</button>
+
+    <div id="resultado" class="res-container">
+        <div class="grid-res">
+            <div class="box-res macho-res">
+                <h4>FILHOTES MACHOS</h4>
+                <div id="mDesc"></div>
+            </div>
+            <div class="box-res femea-res">
+                <h4>FILHOTES FÊMEAS</h4>
+                <div id="fDesc"></div>
+            </div>
+        </div>
+
+        <h3>Tabela de Valor Estimado (Comercial)</h3>
+        <table id="tabelaPreco">
+            <thead>
+                <tr>
+                    <th>Mutação</th>
+                    <th>Valor Médio (R$)</th>
+                    <th>Demanda</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const precos = {
+    "Verde": "400 - 600",
+    "Azul": "600 - 800",
+    "Lutino": "800 - 1.200",
+    "Albino": "1.000 - 1.500",
+    "Cinza": "700 - 900",
+    "Violeta": "1.200 - 2.000",
+    "Cremino": "1.500 - 2.500",
+    "Opalino Verde": "1.500 - 3.000"
+};
+
+function calcularTudo() {
+    const p = document.getElementById('pCor').value;
+    const m = document.getElementById('mCor').value;
+    
+    let resM = "";
+    let resF = "";
+    let mutacoesFinal = new Set();
+
+    // Lógica Genética Simplificada de Sexagem Visual
+    // Mutações ligadas ao sexo: Lutino, Albino, Cremino, Opalino
+    const isLS = (cor) => ["Lutino", "Albino", "Cremino", "Opalino Verde"].includes(cor);
+
+    if (isLS(p) && !isLS(m)) {
+        resF = `<span class='cor-preview' style='background:gold'></span> 100% <b>Visuais ${p}</b> (Sexagem Visual Garantida)`;
+        resM = `<span class='cor-preview' style='background:green'></span> 100% Verdes/Portadores de ${p}`;
+        mutacoesFinal.add(p); mutacoesFinal.add("Verde");
+    } else if (p === m) {
+        resF = `100% Visuais ${p}`;
+        resM = `100% Visuais ${p}`;
+        mutacoesFinal.add(p);
+    } else {
+        resF = `50% ${p} / 50% ${m} (Depende de portabilidade)`;
+        resM = `50% ${p} / 50% ${m}`;
+        mutacoesFinal.add(p); mutacoesFinal.add(m);
+    }
+
+    // Atualiza Textos
+    document.getElementById('mDesc').innerHTML = resM;
+    document.getElementById('fDesc').innerHTML = resF;
+    
+    // Atualiza Tabela de Preços
+    let htmlTab = "";
+    mutacoesFinal.forEach(mut => {
+        htmlTab += `<tr><td>${mut}</td><td>R$ ${precos[mut] || 'Sob Consulta'}</td><td>${mut === 'Violeta' || mut === 'Opalino Verde' ? 'ALTA' : 'Média'}</td></tr>`;
+    });
+    document.getElementById('corpoTabela').innerHTML = htmlTab;
+
+    document.getElementById('resultado').style.display = "block";
+}
+</script>
+
+</body>
+</html>
